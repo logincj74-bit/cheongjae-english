@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import {harness} from './harness.mjs';
+let platform={userId:'owner'};const {sql,load}=harness(()=>platform),member=load('app/api/member/route.ts'),growth=load('app/api/growth/route.ts'),security=load('lib/security.ts'),inkCore=load('lib/handwriting.ts');
+const ink={version:1,strokes:[{ink:'black',width:4,points:[[20,40],[30.25,50],[60,70]]}]};
+assert.deepEqual(inkCore.checkedInk(ink).strokes[0].points[1],[30.3,50]);
+for(const bad of [{version:2,strokes:[]},{version:1,strokes:[{...ink.strokes[0],ink:'url(javascript:bad)'}]},{version:1,strokes:[{...ink.strokes[0],points:[[1001,0]]}]},{version:1,strokes:[{...ink.strokes[0],points:[[0,NaN]]}]},{version:1,strokes:[{...ink.strokes[0],width:500}]}])assert.throws(()=>inkCore.checkedInk(bad));
+async function call(mod,path,data,cookie='',expected=200){const result=await mod[data?'POST':'GET'](new Request('https://academy.test'+path,{method:data?'POST':'GET',headers:{origin:'https://academy.test','content-type':'application/json',cookie},...(data?{body:JSON.stringify(data)}:{})}));const json=await result.json();assert.equal(result.status,expected,JSON.stringify(json));return {json,cookie:result.headers.get('set-cookie')?.split(';')[0]||''};}
+const mp=(action,data={},cookie='',expected=200)=>call(member,'/api/member',{action,...data},cookie,expected);
+await mp('bootstrap');await mp('configure',{username:'owner',password:'Testing8'});platform=null;const owner=(await mp('login',{username:'owner',password:'Testing8'})).cookie;
+const users={};for(const [name,role] of [['student','student'],['parent','parent'],['outsider','parent']]){await mp('register',{username:name,name,password:'Testing8',role,phone:'01000000000'},'',201);const id=sql.prepare('SELECT id FROM members WHERE username=?').get(name).id;await mp('approve',{id,role},owner);users[name]={id,cookie:(await mp('login',{username:name,password:'Testing8'})).cookie};}
+sql.prepare('UPDATE members SET student_ids=? WHERE id=?').run(JSON.stringify([users.student.id]),users.parent.id);
+const today=security.kstDay(),save=(data,cookie=users.student.cookie,expected=200)=>call(growth,'/api/growth',{action:'save',studentId:users.student.id,date:today,version:0,minutes:60,content:'',homework:'done',attachments:[],...data},cookie,expected);
+const draft=(await save({handwriting:{plan:ink,content:ink,question:ink}})).json.record;assert.ok(draft.data.handwriting.content.strokes.length);assert.equal((await call(growth,'/api/growth',null,users.parent.cookie)).json.records.length,0);
+// Handwriting satisfies study content, while camera evidence remains mandatory.
+await save({version:1,handwriting:draft.data.handwriting,submit:true},users.student.cookie,400);
+const camera=load('lib/growth-camera.ts');await camera.cameraSchema();const timestamp=new Date().toISOString();
+sql.prepare('INSERT INTO ops_files(id,owner_id,object_key,name,mime,size,created_at) VALUES(?,?,?,?,?,?,?)').run('photo',users.student.id,'photo','photo.jpg','image/jpeg',4,timestamp);
+sql.prepare('INSERT INTO growth_camera_sessions(id,owner_id,study_date,started_at,expires_at,file_id,captured_at,received_at) VALUES(?,?,?,?,?,?,?,?)').run('session',users.student.id,today,timestamp,timestamp,'photo',timestamp,timestamp);
+const photoIds=['photo'];for(let i=2;i<=3;i++){const id='photo'+i;photoIds.push(id);sql.prepare('INSERT INTO ops_files(id,owner_id,object_key,name,mime,size,created_at) VALUES(?,?,?,?,?,?,?)').run(id,users.student.id,id,id+'.jpg','image/jpeg',4,timestamp);sql.prepare('INSERT INTO growth_camera_sessions(id,owner_id,study_date,started_at,expires_at,file_id,captured_at,received_at) VALUES(?,?,?,?,?,?,?,?)').run('session'+i,users.student.id,today,timestamp,timestamp,id,timestamp,timestamp);}
+let record=(await save({version:1,handwriting:draft.data.handwriting,attachments:photoIds,submit:true})).json.record;assert.equal(record.data.content,'');assert.ok(record.data.submittedAt);
+let parent=(await call(growth,'/api/growth',null,users.parent.cookie)).json;assert.deepEqual(parent.records[0].data.handwriting,record.data.handwriting);assert.equal((await call(growth,'/api/growth',null,users.outsider.cookie)).json.records.length,0);
+await save({version:2,handwriting:{content:ink},attachments:photoIds},users.parent.cookie,403);
+await call(growth,'/api/growth',{action:'comment',id:record.id,version:2,text:'',handwriting:ink},users.student.cookie,403);
+await call(growth,'/api/growth',{action:'comment',id:record.id,version:2,text:'',handwriting:ink},owner);parent=(await call(growth,'/api/growth',null,users.parent.cookie)).json;assert.ok(parent.records[0].data.comments[0].handwriting.strokes.length);assert.equal(parent.records[0].data.comments[0].text,'');
+// Older keyboard clients keep already-saved handwriting rather than erase it.
+record=(await save({version:3,content:'키보드로 보충',attachments:photoIds})).json.record;assert.ok(record.data.handwriting.content);assert.ok(record.data.comments[0].handwriting);await save({version:3,content:'동시 수정'},users.student.cookie,409);
+// Edit the existing owner comment in place, preserve its creation/ink, and share the changed text.
+const original=record.data.comments[0],originalCreated=original.createdAt;
+for(const cookie of [users.student.cookie,users.parent.cookie])await call(growth,'/api/growth',{action:'edit-comment',id:record.id,commentId:original.id,version:record.version,text:'권한 없음'},cookie,403);
+await call(growth,'/api/growth',{action:'edit-comment',id:record.id,commentId:'missing',version:record.version,text:'없음'},owner,404);
+await call(growth,'/api/growth',{action:'edit-comment',id:record.id,commentId:original.id,version:record.version,text:'',handwriting:null},owner,400);
+record=(await call(growth,'/api/growth',{action:'edit-comment',id:record.id,commentId:original.id,version:record.version,text:'꾸준하게 복습했어요. 내일도 힘내요!'},owner)).json.record;
+assert.equal(record.data.comments.length,1);assert.equal(record.data.comments[0].id,original.id);assert.equal(record.data.comments[0].createdAt,originalCreated);assert.ok(record.data.comments[0].updatedAt);assert.ok(record.data.comments[0].handwriting.strokes.length);
+await call(growth,'/api/growth',{action:'edit-comment',id:record.id,commentId:original.id,version:record.version-1,text:'동시 변경'},owner,409);
+for(const cookie of [users.student.cookie,users.parent.cookie]){const shared=(await call(growth,'/api/growth',null,cookie)).json.records[0];assert.equal(shared.data.comments[0].text,'꾸준하게 복습했어요. 내일도 힘내요!');assert.equal(shared.data.comments.length,1);}
+console.log('PASS owner comment edit/save: owner-only, in-place update, original creation and handwriting preserved, modification timestamp, conflict rejection and family readback.');
+const yesterday=new Date(Date.parse(today)-86400000).toISOString().slice(0,10);await save({date:new Date(Date.parse(today)-2*86400000).toISOString().slice(0,10),handwriting:{content:ink}},users.student.cookie,403);
+const browser={window:{}};vm.createContext(browser);vm.runInContext(fs.readFileSync('public/handwriting.js','utf8'),browser);const writing=browser.window.CJWriting;
+const rendered=writing.read(record.data.handwriting.content,'<script>');assert.ok(rendered.includes('<svg'));assert.ok(rendered.includes('&lt;script&gt;'));assert.ok(!rendered.includes('<script>'));
+const html=writing.field('content','무엇을 공부했나요?','기존 키보드 글',ink,'예시',true);assert.ok(html.includes('기존 키보드 글'));assert.ok(html.includes('growth-study-writing'));assert.ok(html.includes('<textarea'));assert.ok(html.includes('이전에 저장한 손글씨'));assert.ok(!html.includes('data-ink-mode'));assert.ok(!html.includes('<canvas'));assert.ok(!html.includes('넓게 쓰기'));assert.ok(!html.includes('type="file"'));
+console.log('PASS handwriting: validated vector strokes, draft privacy, handwriting-only study/comment submission, camera requirement, linked-parent read-only views, legacy text preservation, conflicts/past locks and safe SVG display; native Pencil/keyboard text areas and legacy ink preservation.');

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const handlers={},input={value:''},status={textContent:''};
+const rows=[{dataset:{paymentName:'김민수',paymentState:'unpaid'}},{dataset:{paymentName:'김민서',paymentState:'paid'}},{dataset:{paymentName:'박지훈',paymentState:'unpaid'}}];
+const root={};
+vm.runInNewContext(fs.readFileSync('public/payments.js','utf8'),{window:root,document:{addEventListener:(name,fn)=>handlers[name]=fn,querySelector:selector=>selector==='#payment-search'?input:status,querySelectorAll:selector=>selector==='[data-payment-state]'?rows:[]}});
+const event={target:{id:'payment-search'}};
+input.value='김';handlers.input(event);assert.deepEqual(rows.map(row=>row.hidden),[false,false,true]);
+handlers.compositionstart(event);input.value='김민수';handlers.input({...event,isComposing:true});assert.equal(rows[1].hidden,false);handlers.compositionend(event);assert.deepEqual(rows.map(row=>row.hidden),[false,true,true]);assert.equal(status.textContent,'검색 결과 1건');
+input.value=' 김 민 서 ';handlers.input(event);assert.deepEqual(rows.map(row=>row.hidden),[true,false,true]);
+const filter={dataset:{paymentFilter:'unpaid'}};handlers.click({target:{closest:()=>filter}});assert.ok(rows.every(row=>row.hidden));assert.match(status.textContent,/조건에 맞는/);
+input.value='';handlers.search(event);assert.deepEqual(rows.map(row=>row.hidden),[false,true,false]);
+root.CJPayments.view([],{h:()=>'',E:x=>x,button:()=>'',status:()=>''});handlers.input(event);assert.ok(rows.every(row=>!row.hidden));
+console.log('PASS Korean composition defers filtering until completion; whitespace search; paid/unpaid + name combination; native clear; empty results; view reset.');

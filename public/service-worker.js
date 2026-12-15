@@ -1,0 +1,7 @@
+const CACHE='cj-brand-v4';const BRAND=['/icons/icon-white-192-v3.png','/icons/icon-white-512-v3.png','/icons/apple-touch-icon-white-v3.png'];
+self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(BRAND)));self.skipWaiting()});
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('cj-brand-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+// Never cache member records, pages, consultations, notices or files.
+self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(event.request.method==='GET'&&url.origin===self.location.origin&&BRAND.includes(url.pathname))event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request)))});
+self.addEventListener('push',event=>{let data={};try{data=event.data?.json()||{}}catch{}event.waitUntil(self.registration.showNotification('청재 새 알림',{body:data.body||'새 소식이 도착했습니다. 알림함을 확인해주세요.',icon:'/icons/icon-white-192-v3.png',badge:'/icons/icon-white-192-v3.png',tag:data.id||'cj-new-notification',renotify:true,data:{path:'/\x23notifications'}}))});
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const client of clients){if(new URL(client.url).origin===self.location.origin){await client.navigate('/#notifications');return client.focus()}}return self.clients.openWindow('/#notifications')})())});

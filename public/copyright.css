@@ -1,0 +1,10 @@
+[data-cj-copyright]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+[data-cj-copyright] img{-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
+.copyright-notice{border:1px solid #e0d5ef;border-left:4px solid #8b6ab4;border-radius:10px;background:#f8f5fc;padding:15px 18px;margin:18px 0;color:#60506e;font-size:14px;line-height:1.8}
+.copyright-photo{position:relative;margin:24px 0;overflow:hidden;border-radius:12px;background:#f6f3f9}
+.copyright-photo img{display:block;width:100%;height:auto;margin:0}
+.copyright-watermark{position:absolute;right:10px;bottom:10px;max-width:calc(100% - 20px);padding:5px 10px;border-radius:6px;color:white;background:#17283b8c;font-size:12px;line-height:1.6;pointer-events:none}
+.copyright-print-notice{display:none}
+@media print{[data-cj-copyright]{display:none!important}.copyright-print-notice{display:block!important;color:#333;font-size:14pt;padding:30px}}
+
+.copyright-photo::after{content:"© 이청(以聽)";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);font-size:clamp(20px,5vw,42px);font-weight:700;letter-spacing:.08em;color:#fff6;text-shadow:0 1px 4px #17283b66;pointer-events:none;white-space:nowrap}

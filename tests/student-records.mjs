@@ -1,0 +1,24 @@
+import {harness} from './harness.mjs';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import fs from 'node:fs';
+import { transformSync } from 'esbuild';
+let user=null;
+const {load}=harness(()=>user);
+const {GET,POST}=load('app/api/student-records/route.ts');
+
+const base='https://academy.test/api/student-records';
+const req=(method,data,origin='https://academy.test')=>new Request(base,{method,headers:{origin,'content-type':'application/json'},...(data?{body:JSON.stringify(data)}:{})});
+assert.equal((await GET(req('GET'))).status,401);
+user={userId:'owner'};
+const fields=['name','school','grade','enrolled','teacher','phone','stage','strength','weakness','vocabulary','grammar','reading','other'];const data=Object.fromEntries(fields.map(f=>[f,'']));Object.assign(data,{name:'검증 학생',school:'검증학교',stage:'2',exams:[{exam:'중간고사',goal:'90',score:'86',change:'+8',memo:'근거 찾기 향상'}],counseling:[{date:'2026-10-28',content:'검증 상담',action:'다음 주 점검'}]});
+let r=await POST(req('POST',{data}));assert.equal(r.status,201);const saved=await r.json();
+r=await GET(new Request(base+'?id='+saved.id));assert.deepEqual((await r.json()).data,data);
+assert.equal((await POST(req('POST',{data:{...data,name:''}}))).status,400);
+assert.equal((await POST(req('POST',{data},'https://outsider.test'))).status,403);
+data.strength='스스로 근거를 설명합니다.';r=await POST(req('POST',{id:saved.id,version:1,data}));assert.equal(r.status,200);assert.equal((await r.json()).version,2);
+assert.equal((await POST(req('POST',{id:saved.id,version:1,data}))).status,409);
+assert.equal((await POST(req('POST',{id:saved.id,version:2,data:{...data,exams:[{exam:12}]}}))).status,400);
+assert.equal((await (await GET(req('GET'))).json()).records.length,1);
+user={userId:'other'};assert.equal((await GET(new Request(base+'?id='+saved.id))).status,401);assert.equal((await POST(req('POST',{id:saved.id,version:2,data}))).status,401);user={userId:'owner'};assert.equal((await (await GET(new Request(base+'?id='+saved.id))).json()).data.strength,data.strength);
+console.log('PASS: create/reload/update, name validation, row validation, origin check, anonymous rejection, owner isolation and stale-version protection against real SQLite.');

@@ -1,0 +1,2499 @@
+[
+  {
+    "index": 4,
+    "key": "parent-counseling",
+    "title": "학부모 상담 기록지",
+    "group": "학부모 소통",
+    "sections": [
+      {
+        "title": "상담 기본정보",
+        "fields": [
+          {
+            "key": "student",
+            "label": "학생",
+            "type": "text",
+            "required": true,
+            "maxLength": 100
+          },
+          {
+            "key": "date",
+            "label": "상담 날짜",
+            "type": "date",
+            "required": true,
+            "default": "@today"
+          },
+          {
+            "key": "counselor",
+            "label": "상담자",
+            "type": "text"
+          },
+          {
+            "key": "method",
+            "label": "방식",
+            "type": "select",
+            "options": [
+              "대면",
+              "전화",
+              "문자"
+            ]
+          },
+          {
+            "key": "parent",
+            "label": "학부모",
+            "type": "text"
+          },
+          {
+            "key": "reasons",
+            "label": "상담 사유",
+            "type": "multi",
+            "options": [
+              "정기",
+              "시험 후",
+              "요청",
+              "위험 신호"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "상담 내용",
+        "fields": [
+          {
+            "key": "growth",
+            "label": "① 성장한 점",
+            "type": "textarea"
+          },
+          {
+            "key": "concern",
+            "label": "② 아쉬운 점 / 원인",
+            "type": "textarea"
+          },
+          {
+            "key": "direction",
+            "label": "③ 앞으로 방향",
+            "type": "textarea"
+          },
+          {
+            "key": "parentOpinion",
+            "label": "④ 학부모 요청 / 의견",
+            "type": "textarea"
+          }
+        ]
+      },
+      {
+        "title": "약속·후속 조치",
+        "fields": []
+      },
+      {
+        "title": "학부모 반응",
+        "fields": [
+          {
+            "key": "reaction",
+            "label": "재원 의사",
+            "type": "select",
+            "options": [
+              "매우 만족",
+              "만족",
+              "보통",
+              "우려 있음",
+              "퇴원 가능성 있음"
+            ]
+          }
+        ]
+      }
+    ],
+    "description": "성장한 점, 아쉬운 점과 원인, 다음 방향, 가정에서 도와주실 일을 차례로 정리합니다.",
+    "tables": [
+      {
+        "key": "actions",
+        "title": "약속·후속 조치",
+        "columns": [
+          {
+            "key": "content",
+            "label": "내용",
+            "type": "textarea"
+          },
+          {
+            "key": "owner",
+            "label": "담당",
+            "type": "text"
+          },
+          {
+            "key": "due",
+            "label": "기한",
+            "type": "date"
+          },
+          {
+            "key": "done",
+            "label": "완료",
+            "type": "checkbox"
+          }
+        ],
+        "initialRows": 3,
+        "maxRows": 100,
+        "section": 2
+      }
+    ]
+  },
+  {
+    "index": 5,
+    "key": "risk-check",
+    "title": "퇴원 위험 신호 점검표",
+    "group": "학원 운영",
+    "sections": [
+      {
+        "title": "점검 정보",
+        "fields": [
+          {
+            "key": "month",
+            "label": "점검 연월",
+            "type": "month",
+            "default": "@month"
+          },
+          {
+            "key": "reviewer",
+            "label": "점검자",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "title": "학생별 위험 신호",
+        "fields": []
+      },
+      {
+        "title": "점검 기준",
+        "fields": [
+          {
+            "key": "criteria",
+            "label": "확인할 신호",
+            "type": "multi",
+            "options": [
+              "결석·지각이 잦아짐",
+              "과제 이행률이 2주 이상 하락",
+              "학부모 문자 응답이 짧아지거나 없어짐",
+              "성적이 정체되거나 하락",
+              "학부모가 다른 학원을 언급"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "조치 기록",
+        "fields": []
+      }
+    ],
+    "description": "월 1회 전체 학생을 점검하고, 해당 신호가 있으면 연락과 후속 조치를 기록합니다.",
+    "tables": [
+      {
+        "key": "students",
+        "title": "학생별 위험 신호",
+        "columns": [
+          {
+            "key": "check",
+            "label": "확인 대상",
+            "type": "checkbox"
+          },
+          {
+            "key": "student",
+            "label": "학생 이름",
+            "type": "text"
+          },
+          {
+            "key": "absence",
+            "label": "결석 증가",
+            "type": "checkbox"
+          },
+          {
+            "key": "homework",
+            "label": "과제 하락",
+            "type": "checkbox"
+          },
+          {
+            "key": "other",
+            "label": "기타 · 성적 정체·학부모 반응·비교 언급",
+            "type": "textarea"
+          }
+        ],
+        "initialRows": 5,
+        "maxRows": 100,
+        "section": 1
+      },
+      {
+        "key": "actions",
+        "title": "조치 기록",
+        "columns": [
+          {
+            "key": "student",
+            "label": "학생",
+            "type": "text"
+          },
+          {
+            "key": "date",
+            "label": "연락 날짜",
+            "type": "date"
+          },
+          {
+            "key": "result",
+            "label": "조치 내용 / 결과",
+            "type": "textarea"
+          }
+        ],
+        "initialRows": 3,
+        "maxRows": 100,
+        "section": 3
+      }
+    ]
+  },
+  {
+    "index": 6,
+    "key": "new-consultation",
+    "title": "신규 상담 카드",
+    "group": "학생 관리",
+    "sections": [
+      {
+        "title": "첫 상담 정보",
+        "fields": [
+          {
+            "key": "student",
+            "label": "학생",
+            "type": "text",
+            "required": true,
+            "maxLength": 100
+          },
+          {
+            "key": "school",
+            "label": "학교 / 학년",
+            "type": "text"
+          },
+          {
+            "key": "date",
+            "label": "상담 날짜",
+            "type": "date",
+            "default": "@today",
+            "required": true
+          },
+          {
+            "key": "counselor",
+            "label": "상담자",
+            "type": "text"
+          },
+          {
+            "key": "phone",
+            "label": "학부모 연락처",
+            "type": "tel"
+          },
+          {
+            "key": "source",
+            "label": "알게 된 경로",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "title": "현재 학습 상황",
+        "fields": [
+          {
+            "key": "examType",
+            "label": "최근 시험",
+            "type": "select",
+            "options": [
+              "중간",
+              "기말"
+            ]
+          },
+          {
+            "key": "score",
+            "label": "최근 시험 점수",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "target",
+            "label": "목표 점수",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "experience",
+            "label": "이전 학원 / 학습 경험",
+            "type": "textarea"
+          },
+          {
+            "key": "strength",
+            "label": "잘하는 것",
+            "type": "textarea"
+          },
+          {
+            "key": "weakness",
+            "label": "어려워하는 것",
+            "type": "textarea"
+          },
+          {
+            "key": "habit",
+            "label": "현재 공부 방식",
+            "type": "select",
+            "options": [
+              "혼자 하는 편",
+              "시키면 하는 편",
+              "거의 안 함"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "학부모 기대와 걱정",
+        "fields": [
+          {
+            "key": "hope",
+            "label": "가장 원하시는 것",
+            "type": "textarea"
+          },
+          {
+            "key": "worry",
+            "label": "걱정하시는 점",
+            "type": "textarea"
+          },
+          {
+            "key": "criteria",
+            "label": "학원을 고르는 기준",
+            "type": "multi",
+            "options": [
+              "성적",
+              "습관",
+              "관리",
+              "거리",
+              "시간",
+              "기타"
+            ]
+          },
+          {
+            "key": "otherCriterion",
+            "label": "기타 기준",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "title": "우리 방식 안내와 상담 결과",
+        "fields": [
+          {
+            "key": "guidance",
+            "label": "안내한 내용",
+            "type": "multi",
+            "options": [
+              "시간을 팔지 않는다",
+              "월간 리포트",
+              "자기주도 3단계",
+              "정원제"
+            ]
+          },
+          {
+            "key": "reaction",
+            "label": "학부모 반응",
+            "type": "select",
+            "options": [
+              "공감",
+              "보통",
+              "우려",
+              "맞지 않음"
+            ]
+          },
+          {
+            "key": "result",
+            "label": "결과",
+            "type": "select",
+            "options": [
+              "등록",
+              "진단 평가 예약",
+              "고민 중",
+              "대기 명단",
+              "미등록"
+            ]
+          }
+        ]
+      }
+    ],
+    "description": "첫 상담에서 현재 상태와 기대를 살피고, 학원의 방향에 대한 반응을 기록합니다."
+  },
+  {
+    "index": 7,
+    "key": "entrance-assessment",
+    "title": "입학 진단 평가 결과지",
+    "group": "학생 관리",
+    "sections": [
+      {
+        "title": "평가 정보",
+        "fields": [
+          {
+            "key": "student",
+            "label": "학생",
+            "type": "text",
+            "required": true,
+            "maxLength": 100
+          },
+          {
+            "key": "school",
+            "label": "학교 / 학년",
+            "type": "text"
+          },
+          {
+            "key": "date",
+            "label": "평가일",
+            "type": "date",
+            "default": "@today",
+            "required": true
+          },
+          {
+            "key": "evaluator",
+            "label": "평가자",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "title": "영역별 수준",
+        "fields": []
+      },
+      {
+        "title": "학습 태도 진단",
+        "fields": [
+          {
+            "key": "planning",
+            "label": "계획 세우기",
+            "type": "select",
+            "options": [
+              "가능",
+              "도움 필요",
+              "어려움"
+            ]
+          },
+          {
+            "key": "finishing",
+            "label": "과제 끝까지 하기",
+            "type": "select",
+            "options": [
+              "가능",
+              "도움 필요",
+              "어려움"
+            ]
+          },
+          {
+            "key": "analysis",
+            "label": "틀린 것 분석하기",
+            "type": "select",
+            "options": [
+              "가능",
+              "도움 필요",
+              "어려움"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "시작 단계와 첫 달 목표",
+        "fields": [
+          {
+            "key": "stage",
+            "label": "자기주도 시작 단계",
+            "type": "select",
+            "options": [
+              "1단계 · 함께 잡기",
+              "2단계 · 반반",
+              "3단계 · 스스로"
+            ]
+          },
+          {
+            "key": "goals",
+            "label": "첫 달 목표 · 1~2개",
+            "type": "textarea"
+          },
+          {
+            "key": "parentMessage",
+            "label": "학부모에게 전달할 말",
+            "type": "textarea"
+          }
+        ]
+      }
+    ],
+    "description": "시작 수준과 자기주도 단계를 기록하고 첫 달 목표를 정합니다.",
+    "tables": [
+      {
+        "key": "levels",
+        "title": "영역별 수준",
+        "columns": [
+          {
+            "key": "area",
+            "label": "영역",
+            "type": "locked"
+          },
+          {
+            "key": "score",
+            "label": "점수",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "level",
+            "label": "수준",
+            "type": "select",
+            "options": [
+              "상",
+              "중",
+              "하"
+            ]
+          },
+          {
+            "key": "memo",
+            "label": "관찰 메모",
+            "type": "textarea"
+          }
+        ],
+        "initialRows": 3,
+        "maxRows": 100,
+        "section": 1,
+        "fixedRows": [
+          {
+            "area": "어휘"
+          },
+          {
+            "area": "문법"
+          },
+          {
+            "area": "독해"
+          },
+          {
+            "area": "듣기"
+          },
+          {
+            "area": "쓰기·서술형"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "index": 8,
+    "key": "academy-direction",
+    "title": "학원 방향 안내문",
+    "group": "학부모 소통",
+    "sections": [
+      {
+        "title": "안내 정보",
+        "fields": [
+          {
+            "key": "recipient",
+            "label": "받는 분",
+            "type": "text",
+            "default": "학부모님께"
+          },
+          {
+            "key": "date",
+            "label": "작성일",
+            "type": "date",
+            "default": "@today"
+          }
+        ]
+      },
+      {
+        "title": "학원 소개",
+        "fields": [
+          {
+            "key": "intro",
+            "label": "안내 인사",
+            "type": "textarea",
+            "default": "청재영어전문학원은 학생이 정해진 시간 안에 집중해서 공부하고, 그 결과를 눈에 보이게 전하는 학원입니다."
+          }
+        ]
+      },
+      {
+        "title": "우리가 중요하게 생각하는 세 가지",
+        "fields": [
+          {
+            "key": "principles",
+            "label": "진단·방향·점검",
+            "type": "textarea",
+            "default": "진단: 이 아이가 지금 어디에 있는지 정확히 압니다.\n방향: 무엇을, 어떤 순서로 해야 하는지 알려 줍니다.\n점검: 했는지, 제대로 했는지 확인하고 바로잡습니다."
+          }
+        ]
+      },
+      {
+        "title": "수업은 이렇게 진행됩니다",
+        "fields": [
+          {
+            "key": "teaching",
+            "label": "수업 방식",
+            "type": "textarea",
+            "default": "수업 시작 전 확인 테스트, 설명은 짧게, 학생이 직접 푸는 시간은 길게 운영합니다.\n틀린 문제는 학생이 직접 이유를 적고 분석합니다.\n스스로 계획하고 점검하는 힘을 단계별로 훈련합니다. (1단계 함께, 2단계 반반, 3단계 스스로)"
+          }
+        ]
+      },
+      {
+        "title": "학부모님께 약속드립니다",
+        "fields": [
+          {
+            "key": "promise",
+            "label": "소통 약속",
+            "type": "textarea",
+            "default": "매월 월간 리포트로 성장한 점과 보완할 점을 보내드립니다.\n학기마다 상담으로 방향을 함께 조정합니다.\n문제가 보이면 학부모님이 묻기 전에 먼저 연락드립니다."
+          }
+        ]
+      },
+      {
+        "title": "부탁드리는 것",
+        "fields": [
+          {
+            "key": "request",
+            "label": "가정에서 도와주실 점",
+            "type": "textarea",
+            "default": "당장의 점수 변화보다 1년 뒤 아이가 스스로 공부하는 모습을 함께 지켜봐 주세요. 가정에서는 “공부했니?” 대신 “오늘은 뭘 했어?”라고 물어봐 주시면 큰 힘이 됩니다."
+          }
+        ]
+      },
+      {
+        "title": "발신 안내",
+        "fields": [
+          {
+            "key": "academy",
+            "label": "학원 이름",
+            "type": "text",
+            "default": "청재영어전문학원"
+          },
+          {
+            "key": "principal",
+            "label": "원장 이름",
+            "type": "text"
+          },
+          {
+            "key": "contact",
+            "label": "문의 연락처",
+            "type": "text",
+            "default": "010-5042-2052"
+          }
+        ]
+      }
+    ],
+    "description": "신규 상담과 재원생 학부모에게 전달할 안내문입니다. 내용을 학원 운영에 맞게 수정할 수 있습니다.",
+    "layout": "letter"
+  },
+  {
+    "index": 9,
+    "key": "test-log",
+    "title": "확인 테스트 기록지",
+    "group": "학습·점검",
+    "sections": [
+      {
+        "title": "테스트 정보",
+        "fields": [
+          {
+            "key": "class",
+            "label": "반 / 학년",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "teacher",
+            "label": "담당 교사",
+            "type": "text"
+          },
+          {
+            "key": "start",
+            "label": "시작일",
+            "type": "date"
+          },
+          {
+            "key": "end",
+            "label": "종료일",
+            "type": "date"
+          },
+          {
+            "key": "types",
+            "label": "테스트 구분",
+            "type": "multi",
+            "options": [
+              "어휘",
+              "문법",
+              "독해"
+            ]
+          },
+          {
+            "key": "fullScore",
+            "label": "만점 기준",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "retest",
+            "label": "재시험 기준 · 미만",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          }
+        ]
+      },
+      {
+        "title": "학생별 점수 기록",
+        "fields": []
+      }
+    ],
+    "description": "수업별 확인 테스트 점수를 학생별로 누적합니다. 평균은 입력한 회차만 계산하며 0점도 포함합니다.",
+    "orientation": "landscape",
+    "datePairs": [
+      [
+        "start",
+        "end"
+      ]
+    ],
+    "tables": [
+      {
+        "key": "scores",
+        "title": "학생별 점수 기록",
+        "columns": [
+          {
+            "key": "student",
+            "label": "이름",
+            "type": "text"
+          },
+          {
+            "key": "s1",
+            "label": "1회",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "s2",
+            "label": "2회",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "s3",
+            "label": "3회",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "s4",
+            "label": "4회",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "s5",
+            "label": "5회",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "s6",
+            "label": "6회",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "s7",
+            "label": "7회",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "s8",
+            "label": "8회",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "average",
+            "label": "평균",
+            "type": "calculated",
+            "calc": "average"
+          }
+        ],
+        "initialRows": 5,
+        "maxRows": 100,
+        "section": 1
+      }
+    ],
+    "rules": [
+      "scores"
+    ],
+    "printNote": "평균은 입력한 회차만 계산하며 0점도 포함합니다."
+  },
+  {
+    "index": 10,
+    "key": "assignment-check",
+    "title": "과제 이행 체크표",
+    "group": "학습·점검",
+    "sections": [
+      {
+        "title": "주간 점검 정보",
+        "fields": [
+          {
+            "key": "class",
+            "label": "반 / 학년",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "teacher",
+            "label": "담당 교사",
+            "type": "text"
+          },
+          {
+            "key": "week",
+            "label": "주차",
+            "type": "text",
+            "placeholder": "예: 10월 4주차"
+          },
+          {
+            "key": "note",
+            "label": "비고",
+            "type": "textarea"
+          }
+        ]
+      },
+      {
+        "title": "주간 과제 이행",
+        "fields": []
+      }
+    ],
+    "description": "○ 완료 / △ 일부 / × 미완료 / 결 결석. 이행률은 ○ 1, △ 0.5, × 0점으로 계산하고 결석·미입력은 분모에서 제외합니다.",
+    "orientation": "landscape",
+    "footerNote": "이행률이 2주 연속 하락하거나 ×가 3회 이상이면 퇴원 위험 신호 점검표에 옮겨 점검합니다. 주차 간 비교는 저장한 기록을 직접 확인해주세요.",
+    "tables": [
+      {
+        "key": "assignments",
+        "title": "주간 과제 이행",
+        "columns": [
+          {
+            "key": "student",
+            "label": "이름",
+            "type": "text"
+          },
+          {
+            "key": "d1",
+            "label": "월",
+            "type": "select",
+            "options": [
+              "○ 완료",
+              "△ 일부",
+              "× 미완료",
+              "결 결석"
+            ]
+          },
+          {
+            "key": "d2",
+            "label": "화",
+            "type": "select",
+            "options": [
+              "○ 완료",
+              "△ 일부",
+              "× 미완료",
+              "결 결석"
+            ]
+          },
+          {
+            "key": "d3",
+            "label": "수",
+            "type": "select",
+            "options": [
+              "○ 완료",
+              "△ 일부",
+              "× 미완료",
+              "결 결석"
+            ]
+          },
+          {
+            "key": "d4",
+            "label": "목",
+            "type": "select",
+            "options": [
+              "○ 완료",
+              "△ 일부",
+              "× 미완료",
+              "결 결석"
+            ]
+          },
+          {
+            "key": "d5",
+            "label": "금",
+            "type": "select",
+            "options": [
+              "○ 완료",
+              "△ 일부",
+              "× 미완료",
+              "결 결석"
+            ]
+          },
+          {
+            "key": "d6",
+            "label": "토",
+            "type": "select",
+            "options": [
+              "○ 완료",
+              "△ 일부",
+              "× 미완료",
+              "결 결석"
+            ]
+          },
+          {
+            "key": "rate",
+            "label": "이행률",
+            "type": "calculated",
+            "calc": "homework"
+          },
+          {
+            "key": "memo",
+            "label": "메모",
+            "type": "textarea"
+          }
+        ],
+        "initialRows": 5,
+        "maxRows": 100,
+        "section": 1
+      }
+    ],
+    "printNote": "이행률: ○ 완료 1점 / △ 일부 0.5점 / × 미완료 0점. 결석과 미입력은 계산에서 제외합니다."
+  },
+  {
+    "index": 11,
+    "key": "school-exam-analysis",
+    "title": "학교별 시험 분석표",
+    "group": "학습·점검",
+    "sections": [
+      {
+        "title": "학교와 시험",
+        "fields": [
+          {
+            "key": "school",
+            "label": "학교",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "grade",
+            "label": "학년",
+            "type": "text"
+          },
+          {
+            "key": "exam",
+            "label": "시험",
+            "type": "select",
+            "options": [
+              "중간",
+              "기말"
+            ]
+          },
+          {
+            "key": "yearTerm",
+            "label": "연도 / 학기",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "title": "시험 개요",
+        "fields": [
+          {
+            "key": "scope",
+            "label": "시험 범위",
+            "type": "textarea"
+          },
+          {
+            "key": "objective",
+            "label": "객관식 문항 수",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "written",
+            "label": "서술형 문항 수",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "writingRate",
+            "label": "서술형 비율",
+            "type": "calculated",
+            "calc": "writingRate"
+          },
+          {
+            "key": "difficulty",
+            "label": "난이도",
+            "type": "select",
+            "options": [
+              "쉬움",
+              "보통",
+              "어려움"
+            ]
+          },
+          {
+            "key": "averageCut",
+            "label": "평균 점수 / 1등급 컷",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "title": "출제 유형 분석",
+        "fields": []
+      },
+      {
+        "title": "대비 방향",
+        "fields": [
+          {
+            "key": "next",
+            "label": "다음 시험 대비 핵심",
+            "type": "textarea"
+          },
+          {
+            "key": "frequent",
+            "label": "학생들이 많이 틀린 문제",
+            "type": "textarea"
+          }
+        ]
+      }
+    ],
+    "description": "학교별 출제 경향을 기록하고 다음 시험 대비 자료로 축적합니다.",
+    "tables": [
+      {
+        "key": "types",
+        "title": "출제 유형 분석",
+        "columns": [
+          {
+            "key": "area",
+            "label": "영역",
+            "type": "locked"
+          },
+          {
+            "key": "weight",
+            "label": "비중 · %",
+            "type": "number",
+            "min": 0,
+            "max": 100
+          },
+          {
+            "key": "features",
+            "label": "출제 특징 · 자주 나오는 유형·함정",
+            "type": "textarea"
+          }
+        ],
+        "initialRows": 3,
+        "maxRows": 100,
+        "fixedRows": [
+          {
+            "area": "본문 / 교과서"
+          },
+          {
+            "area": "부교재 / 프린트"
+          },
+          {
+            "area": "문법"
+          },
+          {
+            "area": "서술형"
+          },
+          {
+            "area": "외부 지문"
+          }
+        ],
+        "section": 2
+      }
+    ]
+  },
+  {
+    "index": 12,
+    "key": "post-exam-report",
+    "title": "시험 후 분석 보고서",
+    "group": "학습·점검",
+    "sections": [
+      {
+        "title": "학생과 시험",
+        "fields": [
+          {
+            "key": "student",
+            "label": "학생",
+            "type": "text",
+            "required": true,
+            "maxLength": 100
+          },
+          {
+            "key": "school",
+            "label": "학교 / 학년",
+            "type": "text"
+          },
+          {
+            "key": "exam",
+            "label": "시험",
+            "type": "text"
+          },
+          {
+            "key": "date",
+            "label": "작성일",
+            "type": "date",
+            "default": "@today",
+            "required": true
+          }
+        ]
+      },
+      {
+        "title": "점수 변화",
+        "fields": [
+          {
+            "key": "previous",
+            "label": "이전 시험",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "current",
+            "label": "이번 시험",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "change",
+            "label": "변화",
+            "type": "calculated",
+            "calc": "scoreDelta"
+          },
+          {
+            "key": "achievement",
+            "label": "목표 달성",
+            "type": "select",
+            "options": [
+              "달성",
+              "미달"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "오답 유형 분석",
+        "fields": [
+          {
+            "key": "concept",
+            "label": "개념 오류 · 개",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "mistake",
+            "label": "실수 · 개",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "guess",
+            "label": "몰라서 찍음 · 개",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "time",
+            "label": "시간 부족 · 개",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          }
+        ]
+      },
+      {
+        "title": "분석과 다음 방향",
+        "fields": [
+          {
+            "key": "good",
+            "label": "잘한 점",
+            "type": "textarea"
+          },
+          {
+            "key": "weakness",
+            "label": "가장 아쉬운 영역과 원인",
+            "type": "textarea"
+          },
+          {
+            "key": "feeling",
+            "label": "학생 본인 소감",
+            "type": "textarea"
+          },
+          {
+            "key": "target",
+            "label": "다음 시험 목표",
+            "type": "textarea"
+          },
+          {
+            "key": "fourWeeks",
+            "label": "앞으로 4주 계획",
+            "type": "textarea"
+          }
+        ]
+      }
+    ],
+    "description": "시험 직후 학생별로 작성하여 다음 학습과 상담 자료로 활용합니다."
+  },
+  {
+    "index": 13,
+    "key": "exam-notice",
+    "title": "시험 대비 안내문",
+    "group": "학부모 소통",
+    "sections": [
+      {
+        "title": "시험 안내",
+        "fields": [
+          {
+            "key": "recipient",
+            "label": "받는 분",
+            "type": "text",
+            "default": "학부모님께"
+          },
+          {
+            "key": "school",
+            "label": "학교 / 학년",
+            "type": "text"
+          },
+          {
+            "key": "exam",
+            "label": "시험 이름",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "date",
+            "label": "시험 날짜",
+            "type": "date"
+          },
+          {
+            "key": "scope",
+            "label": "시험 범위",
+            "type": "textarea"
+          },
+          {
+            "key": "target",
+            "label": "목표 · 학생별",
+            "type": "textarea",
+            "default": "개별 상담 후 안내드립니다."
+          },
+          {
+            "key": "intro",
+            "label": "안내 인사",
+            "type": "textarea",
+            "default": "이번 시험을 위해 아래와 같이 준비합니다."
+          }
+        ]
+      },
+      {
+        "title": "우리 학원의 시험 대비 일정",
+        "fields": [
+          {
+            "key": "week3",
+            "label": "3주~2주 전",
+            "type": "textarea",
+            "default": "시험 범위 진단, 기출 분석, 학생별 역산 계획표 작성"
+          },
+          {
+            "key": "week2",
+            "label": "2주~1주 전",
+            "type": "textarea",
+            "default": "본문 이해와 암기 점검, 문법 정리, 서술형 훈련"
+          },
+          {
+            "key": "week1",
+            "label": "1주 전~전날",
+            "type": "textarea",
+            "default": "기출·예상 문제 풀이, 오답 정리, 마무리 점검"
+          }
+        ]
+      },
+      {
+        "title": "가정에서 도와주실 것",
+        "fields": [
+          {
+            "key": "home",
+            "label": "가정 안내",
+            "type": "textarea",
+            "default": "잠을 충분히 잘 수 있도록 하루 일정을 조절해 주세요.\n시험 전날에는 새로운 것을 하기보다 확인과 격려가 좋습니다.\n학원 공부 시간이 부족해 보이면 먼저 연락 주세요."
+          },
+          {
+            "key": "closing",
+            "label": "마무리 안내",
+            "type": "textarea",
+            "default": "시험 기간에도 학생을 오래 붙잡아 두지 않습니다. 대신 이 아이가 오늘 무엇을 해야 하는지를 정확히 짚어 드리겠습니다."
+          }
+        ]
+      },
+      {
+        "title": "발신 안내",
+        "fields": [
+          {
+            "key": "academy",
+            "label": "학원 이름",
+            "type": "text",
+            "default": "청재영어전문학원"
+          },
+          {
+            "key": "principal",
+            "label": "원장 이름",
+            "type": "text"
+          },
+          {
+            "key": "contact",
+            "label": "문의 연락처",
+            "type": "text",
+            "default": "010-5042-2052"
+          }
+        ]
+      }
+    ],
+    "description": "시험 대비 일정과 가정에서 도와주실 일을 안내합니다.",
+    "layout": "letter"
+  },
+  {
+    "index": 14,
+    "key": "vacation-notice",
+    "title": "방학 과정 안내문",
+    "group": "학부모 소통",
+    "sections": [
+      {
+        "title": "방학 과정",
+        "fields": [
+          {
+            "key": "recipient",
+            "label": "받는 분",
+            "type": "text",
+            "default": "학부모님께"
+          },
+          {
+            "key": "intro",
+            "label": "안내 인사",
+            "type": "textarea",
+            "default": "이번 방학은 시간을 늘리는 대신 목표가 분명한 과정으로 운영합니다. 개강할 때 목표를 정하고, 종강할 때 결과를 보여드리겠습니다."
+          },
+          {
+            "key": "start",
+            "label": "개강일",
+            "type": "date"
+          },
+          {
+            "key": "end",
+            "label": "종강일",
+            "type": "date"
+          },
+          {
+            "key": "weeks",
+            "label": "기간 · 주",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "grade",
+            "label": "대상 학년",
+            "type": "text"
+          },
+          {
+            "key": "goal",
+            "label": "핵심 목표",
+            "type": "textarea"
+          },
+          {
+            "key": "schedule",
+            "label": "수업 요일 / 시간",
+            "type": "text"
+          },
+          {
+            "key": "tuition",
+            "label": "수강료 · 원",
+            "type": "number",
+            "min": 0,
+            "max": 100000000
+          }
+        ]
+      },
+      {
+        "title": "운영 방식",
+        "fields": [
+          {
+            "key": "operation",
+            "label": "과정 운영",
+            "type": "textarea",
+            "default": "1주차: 진단 테스트와 개별 목표 설정\n중간(4주차): 중간 점검과 리포트 발송\n마지막 주: 종강 테스트와 성장 리포트, 다음 학기 상담"
+          },
+          {
+            "key": "studentWork",
+            "label": "학생이 해야 할 것",
+            "type": "textarea",
+            "default": "하루 정해진 분량의 과제를 스스로 계획하고 끝냅니다. 수업 시간이 길지 않은 대신 과제와 점검이 촘촘합니다."
+          }
+        ]
+      },
+      {
+        "title": "신청 안내",
+        "fields": [
+          {
+            "key": "student",
+            "label": "학생 이름",
+            "type": "text"
+          },
+          {
+            "key": "course",
+            "label": "신청 과정",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "deadline",
+            "label": "신청 마감",
+            "type": "date"
+          }
+        ]
+      },
+      {
+        "title": "발신 안내",
+        "fields": [
+          {
+            "key": "academy",
+            "label": "학원 이름",
+            "type": "text",
+            "default": "청재영어전문학원"
+          },
+          {
+            "key": "principal",
+            "label": "원장 이름",
+            "type": "text"
+          },
+          {
+            "key": "contact",
+            "label": "문의 연락처",
+            "type": "text",
+            "default": "010-5042-2052"
+          }
+        ]
+      }
+    ],
+    "description": "방학 과정의 목표와 일정, 수강료와 신청 방법을 안내합니다.",
+    "datePairs": [
+      [
+        "start",
+        "end"
+      ]
+    ],
+    "layout": "letter"
+  },
+  {
+    "index": 15,
+    "key": "vacation-report",
+    "title": "방학 종강 리포트",
+    "group": "학부모 소통",
+    "sections": [
+      {
+        "title": "학생과 과정",
+        "fields": [
+          {
+            "key": "student",
+            "label": "학생",
+            "type": "text",
+            "required": true,
+            "maxLength": 100
+          },
+          {
+            "key": "coursePeriod",
+            "label": "과정 / 기간",
+            "type": "text"
+          },
+          {
+            "key": "teacher",
+            "label": "담당",
+            "type": "text"
+          },
+          {
+            "key": "date",
+            "label": "작성·발송 예정일",
+            "type": "date",
+            "default": "@today"
+          }
+        ]
+      },
+      {
+        "title": "개강 → 종강 비교",
+        "fields": []
+      },
+      {
+        "title": "성장 요약",
+        "fields": [
+          {
+            "key": "goal",
+            "label": "방학 목표",
+            "type": "textarea"
+          },
+          {
+            "key": "achieved",
+            "label": "달성한 것",
+            "type": "textarea"
+          },
+          {
+            "key": "remaining",
+            "label": "아직 부족한 것",
+            "type": "textarea"
+          },
+          {
+            "key": "next",
+            "label": "다음 학기 방향",
+            "type": "textarea"
+          },
+          {
+            "key": "home",
+            "label": "가정에서 도와주실 점",
+            "type": "textarea"
+          }
+        ]
+      },
+      {
+        "title": "발신 안내",
+        "fields": [
+          {
+            "key": "academy",
+            "label": "학원 이름",
+            "type": "text",
+            "default": "청재영어전문학원"
+          },
+          {
+            "key": "principal",
+            "label": "원장 이름",
+            "type": "text"
+          },
+          {
+            "key": "contact",
+            "label": "문의 연락처",
+            "type": "text",
+            "default": "010-5042-2052"
+          }
+        ]
+      }
+    ],
+    "description": "개강 때 목표와 종강 때 결과를 비교하여 성장과 다음 방향을 전합니다. 앱에서 자동 발송하지 않습니다.",
+    "tables": [
+      {
+        "key": "growth",
+        "title": "개강 → 종강 비교",
+        "columns": [
+          {
+            "key": "metric",
+            "label": "항목",
+            "type": "locked"
+          },
+          {
+            "key": "before",
+            "label": "개강 시",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "after",
+            "label": "종강 시",
+            "type": "number",
+            "min": 0,
+            "max": 100000
+          },
+          {
+            "key": "change",
+            "label": "변화",
+            "type": "calculated",
+            "calc": "delta"
+          }
+        ],
+        "initialRows": 3,
+        "maxRows": 100,
+        "fixedRows": [
+          {
+            "metric": "진단 테스트 점수"
+          },
+          {
+            "metric": "어휘 누적 · 개"
+          },
+          {
+            "metric": "과제 이행률 · %"
+          },
+          {
+            "metric": "자기주도 단계"
+          }
+        ],
+        "rowOverrides": {
+          "1": {
+            "before": {
+              "key": "before",
+              "label": "개강 시",
+              "type": "number",
+              "min": 0,
+              "max": 100000,
+              "integer": true
+            },
+            "after": {
+              "key": "after",
+              "label": "종강 시",
+              "type": "number",
+              "min": 0,
+              "max": 100000,
+              "integer": true
+            }
+          },
+          "2": {
+            "before": {
+              "key": "before",
+              "label": "개강 시",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "after": {
+              "key": "after",
+              "label": "종강 시",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            }
+          },
+          "3": {
+            "before": {
+              "key": "before",
+              "label": "개강 시",
+              "type": "select",
+              "options": [
+                "1",
+                "2",
+                "3"
+              ]
+            },
+            "after": {
+              "key": "after",
+              "label": "종강 시",
+              "type": "select",
+              "options": [
+                "1",
+                "2",
+                "3"
+              ]
+            }
+          }
+        },
+        "section": 1
+      }
+    ]
+  },
+  {
+    "index": 16,
+    "key": "withdrawal-counseling",
+    "title": "퇴원 상담 기록지",
+    "group": "학원 운영",
+    "sections": [
+      {
+        "title": "퇴원 상담 정보",
+        "fields": [
+          {
+            "key": "student",
+            "label": "학생",
+            "type": "text",
+            "required": true,
+            "maxLength": 100
+          },
+          {
+            "key": "school",
+            "label": "학교 / 학년",
+            "type": "text"
+          },
+          {
+            "key": "enrollmentPeriod",
+            "label": "등록 기간",
+            "type": "text"
+          },
+          {
+            "key": "date",
+            "label": "퇴원일",
+            "type": "date"
+          },
+          {
+            "key": "counselor",
+            "label": "상담자",
+            "type": "text"
+          },
+          {
+            "key": "method",
+            "label": "방식",
+            "type": "select",
+            "options": [
+              "대면",
+              "전화",
+              "문자"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "퇴원 사유 · 복수 선택",
+        "fields": [
+          {
+            "key": "reasons",
+            "label": "퇴원 사유",
+            "type": "multi",
+            "options": [
+              "성적 만족 못함",
+              "학원 방향이 맞지 않음",
+              "거리·시간",
+              "수강료",
+              "다른 학원 이동",
+              "학생의 흥미 저하",
+              "이사 / 학교 변경",
+              "학업 계획 변경",
+              "기타"
+            ]
+          },
+          {
+            "key": "otherAcademy",
+            "label": "이동한 학원",
+            "type": "text"
+          },
+          {
+            "key": "otherReason",
+            "label": "기타 사유",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "title": "상담 내용",
+        "fields": [
+          {
+            "key": "parentWords",
+            "label": "학부모가 한 말 · 그대로",
+            "type": "textarea"
+          },
+          {
+            "key": "missed",
+            "label": "우리가 놓친 신호",
+            "type": "textarea"
+          },
+          {
+            "key": "improve",
+            "label": "개선할 점",
+            "type": "textarea"
+          },
+          {
+            "key": "return",
+            "label": "다시 올 가능성",
+            "type": "select",
+            "options": [
+              "있음",
+              "모름",
+              "없음"
+            ]
+          }
+        ]
+      }
+    ],
+    "description": "퇴원 사유를 정리하여 학원 개선에 활용합니다.",
+    "footerNote": "분기마다 퇴원 사유를 모아 반복되는 패턴이 있는지 확인합니다."
+  },
+  {
+    "index": 17,
+    "key": "monthly-operations",
+    "title": "월간 운영 지표표",
+    "group": "학원 운영",
+    "sections": [
+      {
+        "title": "운영 연도",
+        "fields": [
+          {
+            "key": "year",
+            "label": "연도 · 3월부터 다음 해 2월",
+            "type": "number",
+            "min": 1900,
+            "max": 9999,
+            "integer": true,
+            "default": "@year",
+            "required": true
+          },
+          {
+            "key": "date",
+            "label": "작성일",
+            "type": "date",
+            "default": "@today"
+          }
+        ]
+      },
+      {
+        "title": "월별 지표",
+        "fields": []
+      },
+      {
+        "title": "이번 달 점검",
+        "fields": [
+          {
+            "key": "withdrawals",
+            "label": "퇴원 사유 정리",
+            "type": "textarea"
+          },
+          {
+            "key": "working",
+            "label": "잘 작동한 것",
+            "type": "textarea"
+          },
+          {
+            "key": "improve",
+            "label": "개선할 것 · 1~2개",
+            "type": "textarea"
+          },
+          {
+            "key": "waiting",
+            "label": "대기 명단 · 명",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          }
+        ]
+      }
+    ],
+    "description": "원장이 매달 재원·등록·퇴원과 학습 성과를 점검합니다. 미입력과 0을 구분하여 기록합니다.",
+    "orientation": "landscape",
+    "tables": [
+      {
+        "key": "metrics",
+        "title": "월별 지표",
+        "columns": [
+          {
+            "key": "metric",
+            "label": "지표",
+            "type": "locked"
+          },
+          {
+            "key": "m3",
+            "label": "3월",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "m4",
+            "label": "4월",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "m5",
+            "label": "5월",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "m6",
+            "label": "6월",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "m7",
+            "label": "7월",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "m8",
+            "label": "8월",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "m9",
+            "label": "9월",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "m10",
+            "label": "10월",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "m11",
+            "label": "11월",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "m12",
+            "label": "12월",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "m1",
+            "label": "1월",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          },
+          {
+            "key": "m2",
+            "label": "2월",
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "integer": true
+          }
+        ],
+        "initialRows": 3,
+        "maxRows": 100,
+        "fixedRows": [
+          {
+            "metric": "재원생 수"
+          },
+          {
+            "metric": "신규 등록"
+          },
+          {
+            "metric": "퇴원"
+          },
+          {
+            "metric": "유지율(%)"
+          },
+          {
+            "metric": "과제 이행률(%)"
+          },
+          {
+            "metric": "평균 점수 변화"
+          },
+          {
+            "metric": "소개 건수"
+          }
+        ],
+        "rowOverrides": {
+          "3": {
+            "m3": {
+              "key": "m3",
+              "label": "3월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m4": {
+              "key": "m4",
+              "label": "4월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m5": {
+              "key": "m5",
+              "label": "5월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m6": {
+              "key": "m6",
+              "label": "6월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m7": {
+              "key": "m7",
+              "label": "7월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m8": {
+              "key": "m8",
+              "label": "8월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m9": {
+              "key": "m9",
+              "label": "9월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m10": {
+              "key": "m10",
+              "label": "10월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m11": {
+              "key": "m11",
+              "label": "11월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m12": {
+              "key": "m12",
+              "label": "12월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m1": {
+              "key": "m1",
+              "label": "1월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m2": {
+              "key": "m2",
+              "label": "2월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            }
+          },
+          "4": {
+            "m3": {
+              "key": "m3",
+              "label": "3월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m4": {
+              "key": "m4",
+              "label": "4월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m5": {
+              "key": "m5",
+              "label": "5월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m6": {
+              "key": "m6",
+              "label": "6월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m7": {
+              "key": "m7",
+              "label": "7월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m8": {
+              "key": "m8",
+              "label": "8월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m9": {
+              "key": "m9",
+              "label": "9월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m10": {
+              "key": "m10",
+              "label": "10월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m11": {
+              "key": "m11",
+              "label": "11월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m12": {
+              "key": "m12",
+              "label": "12월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m1": {
+              "key": "m1",
+              "label": "1월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            },
+            "m2": {
+              "key": "m2",
+              "label": "2월",
+              "type": "number",
+              "min": 0,
+              "max": 100
+            }
+          },
+          "5": {
+            "m3": {
+              "key": "m3",
+              "label": "3월",
+              "type": "number",
+              "min": -100000,
+              "max": 100000
+            },
+            "m4": {
+              "key": "m4",
+              "label": "4월",
+              "type": "number",
+              "min": -100000,
+              "max": 100000
+            },
+            "m5": {
+              "key": "m5",
+              "label": "5월",
+              "type": "number",
+              "min": -100000,
+              "max": 100000
+            },
+            "m6": {
+              "key": "m6",
+              "label": "6월",
+              "type": "number",
+              "min": -100000,
+              "max": 100000
+            },
+            "m7": {
+              "key": "m7",
+              "label": "7월",
+              "type": "number",
+              "min": -100000,
+              "max": 100000
+            },
+            "m8": {
+              "key": "m8",
+              "label": "8월",
+              "type": "number",
+              "min": -100000,
+              "max": 100000
+            },
+            "m9": {
+              "key": "m9",
+              "label": "9월",
+              "type": "number",
+              "min": -100000,
+              "max": 100000
+            },
+            "m10": {
+              "key": "m10",
+              "label": "10월",
+              "type": "number",
+              "min": -100000,
+              "max": 100000
+            },
+            "m11": {
+              "key": "m11",
+              "label": "11월",
+              "type": "number",
+              "min": -100000,
+              "max": 100000
+            },
+            "m12": {
+              "key": "m12",
+              "label": "12월",
+              "type": "number",
+              "min": -100000,
+              "max": 100000
+            },
+            "m1": {
+              "key": "m1",
+              "label": "1월",
+              "type": "number",
+              "min": -100000,
+              "max": 100000
+            },
+            "m2": {
+              "key": "m2",
+              "label": "2월",
+              "type": "number",
+              "min": -100000,
+              "max": 100000
+            }
+          }
+        },
+        "section": 1
+      }
+    ]
+  },
+  {
+    "index": 18,
+    "key": "teacher-guide",
+    "title": "신규 교사 수업 운영 가이드",
+    "group": "학원 운영",
+    "sections": [
+      {
+        "title": "우리 학원의 기준",
+        "fields": [
+          {
+            "key": "teacher",
+            "label": "확인 교사",
+            "type": "text"
+          },
+          {
+            "key": "date",
+            "label": "안내·확인일",
+            "type": "date",
+            "default": "@today"
+          },
+          {
+            "key": "definition",
+            "label": "우리 학원의 한 문장",
+            "type": "textarea",
+            "default": "우리는 학생이 스스로 공부하는 힘을 기르도록 돕고, 그 변화를 눈에 보이게 증명하는 학원이다."
+          }
+        ]
+      },
+      {
+        "title": "수업 5대 원칙",
+        "fields": [
+          {
+            "key": "principles",
+            "label": "수업 원칙",
+            "type": "textarea",
+            "default": "설명은 짧게, 학생이 푸는 시간은 길게 운영합니다. (교사 발화는 전체의 1/3 이하)\n모든 수업에 확인이 있습니다. (시작 테스트, 끝날 때 점검)\n틀린 것은 학생이 직접 분석합니다.\n계획, 실행, 점검을 학생이 직접 합니다.\n교사는 학생 개개인의 현재 상태를 압니다."
+          }
+        ]
+      },
+      {
+        "title": "수업 1회 흐름",
+        "fields": [
+          {
+            "key": "flow",
+            "label": "수업 운영",
+            "type": "textarea",
+            "default": "시작 10분: 확인 테스트, 즉시 채점\n15~20분: 핵심 개념만 설명\n학생 풀이 시간: 직접 풀고, 교사가 돌며 개별 점검\n5~10분: 오답 분석, 학생이 한 줄로 작성\n마무리: 과제 안내와 다음 수업 확인 사항 공지"
+          }
+        ]
+      },
+      {
+        "title": "매 수업 후 해야 할 기록",
+        "fields": [
+          {
+            "key": "recording",
+            "label": "기록 기준",
+            "type": "textarea",
+            "default": "확인 테스트 점수와 과제 이행 여부를 기록표에 입력합니다.\n이번 주 걱정되는 학생 2~3명을 표시하고 다음 수업에서 집중 점검합니다.\n월간 리포트용 메모를 짧게 남깁니다."
+          }
+        ]
+      },
+      {
+        "title": "하지 않는 것",
+        "fields": [
+          {
+            "key": "avoid",
+            "label": "수업에서 지킬 기준",
+            "type": "textarea",
+            "default": "학생을 앉혀 두고 계속 설명하는 수업\n과제를 내고 검사하지 않기\n점수만 알려주고 이유를 알려주지 않기\n학부모에게 근거 없이 잘하고 있다고만 말하기"
+          }
+        ]
+      },
+      {
+        "title": "교사 확인",
+        "fields": [
+          {
+            "key": "confirmed",
+            "label": "가이드 내용을 확인했습니다",
+            "type": "checkbox"
+          },
+          {
+            "key": "memo",
+            "label": "추가 안내·메모",
+            "type": "textarea"
+          }
+        ]
+      }
+    ],
+    "description": "선생님이 합류할 때 공유하는 수업·기록 기준입니다. 안내 내용을 수정하고 출력할 수 있습니다.",
+    "layout": "letter"
+  },
+  {
+    "index": 19,
+    "key": "semester-review",
+    "title": "학기 회고 양식",
+    "group": "학원 운영",
+    "sections": [
+      {
+        "title": "회고 정보",
+        "fields": [
+          {
+            "key": "semester",
+            "label": "학기",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "date",
+            "label": "작성일",
+            "type": "date",
+            "default": "@today"
+          }
+        ]
+      },
+      {
+        "title": "돌아보기",
+        "fields": [
+          {
+            "key": "good",
+            "label": "잘 작동한 것 3가지",
+            "type": "textarea",
+            "placeholder": "1.\n2.\n3."
+          },
+          {
+            "key": "bad",
+            "label": "잘 안 된 것 3가지",
+            "type": "textarea",
+            "placeholder": "1.\n2.\n3."
+          },
+          {
+            "key": "retention",
+            "label": "유지율 · %",
+            "type": "number",
+            "min": 0,
+            "max": 100
+          },
+          {
+            "key": "homework",
+            "label": "과제 이행률 · %",
+            "type": "number",
+            "min": 0,
+            "max": 100
+          },
+          {
+            "key": "scoreChange",
+            "label": "평균 점수 변화",
+            "type": "number",
+            "min": -100000,
+            "max": 100000
+          },
+          {
+            "key": "feedback",
+            "label": "학생·학부모에게 들은 말",
+            "type": "textarea"
+          }
+        ]
+      },
+      {
+        "title": "다음 학기에 바꿀 것 · 최대 2가지",
+        "fields": []
+      },
+      {
+        "title": "흔들릴 때 돌아볼 4가지 질문",
+        "fields": [
+          {
+            "key": "questions",
+            "label": "돌아볼 기준",
+            "type": "multi",
+            "options": [
+              "이 결정은 학생이 스스로 하는 힘에 도움이 되는가?",
+              "결과를 학부모에게 보여줄 수 있는가?",
+              "우리가 감당 가능한 규모 안에 있는가?",
+              "원장의 체력과 삶을 지킬 수 있는가?"
+            ]
+          }
+        ]
+      }
+    ],
+    "description": "학기마다 1회, 30분 동안 돌아보고 바꿀 것은 1~2가지만 정합니다.",
+    "tables": [
+      {
+        "key": "changes",
+        "title": "다음 학기에 바꿀 것",
+        "columns": [
+          {
+            "key": "number",
+            "label": "순서",
+            "type": "locked"
+          },
+          {
+            "key": "change",
+            "label": "무엇을 바꿀까",
+            "type": "textarea"
+          },
+          {
+            "key": "method",
+            "label": "실행 방법",
+            "type": "textarea"
+          },
+          {
+            "key": "when",
+            "label": "점검 시기",
+            "type": "text"
+          }
+        ],
+        "initialRows": 3,
+        "maxRows": 100,
+        "fixedRows": [
+          {
+            "number": "1"
+          },
+          {
+            "number": "2"
+          }
+        ],
+        "section": 2
+      }
+    ]
+  }
+]

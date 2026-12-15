@@ -1,0 +1,1 @@
+export function protectedJournal(record:any){if(record?.kind!=='journal')return false;let data;try{data=typeof record.data==='string'?JSON.parse(record.data):record.data}catch{return false}return ['thoughts','photos-writing','objects-writing','columns'].includes(data?.category)}

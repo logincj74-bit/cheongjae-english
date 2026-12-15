@@ -1,0 +1,13 @@
+import {db,active,origin,handled,json,body,fail,hash,now,limited} from '../../../lib/security';
+import {pushKeys,validEndpoint,subscriptions,deliverPush} from '../../../lib/push';
+export const dynamic='force-dynamic';
+export function GET(req:Request){return handled(async()=>{await active(req);return json({publicKey:(await pushKeys()).publicKey})})}
+export function POST(req:Request){return handled(async()=>{origin(req);const a=await active(req),b=await body(req,15000);if(b.action==='unsubscribe'){if(!validEndpoint(b.endpoint))fail('알림 주소를 확인해주세요.');const key='push:'+await hash(b.endpoint),old=await db().prepare('SELECT value FROM app_settings WHERE key=?').bind(key).first<any>();if(old&&JSON.parse(old.value).memberId===a.id)await db().prepare('DELETE FROM app_settings WHERE key=?').bind(key).run();return json({ok:true})}if(b.action==='status'||b.action==='test'){
+ if(!validEndpoint(b.endpoint))fail('이 기기의 알림 설정을 먼저 켜주세요.');
+ const key='push:'+await hash(b.endpoint),sub=(await subscriptions(a.id)).find(s=>s.key===key);
+ if(b.action==='status')return json({registered:!!sub,lastAttempt:sub?.lastAttempt||null,lastStatus:sub?.lastStatus||null});
+ await limited('push-test:'+a.id,6,300);
+ if(!sub)fail('이 기기의 알림 연결이 없습니다. 알림 설정을 다시 켜주세요.',409);
+ const id=crypto.randomUUID();await db().prepare('INSERT INTO app_notifications(id,recipient,title,path,created_at) VALUES(?,?,?,?,?)').bind(id,a.id,'청재 기기 알림 테스트','/#notifications',now()).run();
+ const result=await deliverPush(a.id,id,'/#notifications',key);return json({ok:result.accepted>0,...result,...(!result.accepted?{error:result.expired?'이 기기의 알림 구독이 만료되었습니다. 알림 설정하기를 다시 눌러주세요.': '푸시 서비스가 알림을 접수하지 못했습니다. 잠시 후 다시 테스트해주세요.'}:{})},result.accepted?200:503)
+ }await limited('push-register:'+a.id,30,3600);const s=b.subscription;if(!s||!validEndpoint(s.endpoint)||!/^[-_a-zA-Z0-9]{60,200}$/.test(s.keys?.p256dh||'')||!/^[-_a-zA-Z0-9]{16,50}$/.test(s.keys?.auth||''))fail('이 기기의 알림 구독 정보를 확인해주세요.');const key='push:'+await hash(s.endpoint),prior=(await subscriptions(a.id)).find(item=>item.key===key),unchanged=prior&&prior.keys?.p256dh===s.keys.p256dh&&prior.keys?.auth===s.keys.auth;await db().prepare('INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(key,JSON.stringify({memberId:a.id,endpoint:s.endpoint,keys:{p256dh:s.keys.p256dh,auth:s.keys.auth},createdAt:now(),...(unchanged?{lastAttempt:prior.lastAttempt||null,lastStatus:prior.lastStatus||null}:{})})).run();const own=(await subscriptions(a.id)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));for(const old of own.slice(5))await db().prepare('DELETE FROM app_settings WHERE key=?').bind(old.key).run();return json({ok:true})})}

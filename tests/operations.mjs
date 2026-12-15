@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import {harness} from './harness.mjs';
+const h=harness(()=>platform),{sql,load,env}=h;let platform={userId:'owner'};
+const member=load('app/api/member/route.ts'),portal=load('app/api/portal/route.ts'),weekly=load('app/api/weekly-plans/route.ts'),files=load('app/api/files/route.ts'),core=load('lib/operations-core.ts');
+const request=(path,method='GET',data,cookie='',extra={})=>new Request('https://academy.test'+path,{method,headers:{origin:'https://academy.test','content-type':'application/json',cookie,...extra},...(data?{body:JSON.stringify(data)}:{})});
+async function send(mod,path,method,data,cookie='',status=200,extra={}){const r=await mod[method](request(path,method,data,cookie,extra)),j=await r.json();assert.equal(r.status,status,JSON.stringify(j));return {j,cookie:r.headers.get('set-cookie')?.split(';')[0]||''}}
+const m=(action,data={},cookie='',status=200)=>send(member,'/api/member','POST',{action,...data},cookie,status),p=(action,data={},cookie='',status=200,extra={})=>send(portal,'/api/portal','POST',{action,...data},cookie,status,extra),get=(query,cookie='',status=200,extra={})=>send(portal,'/api/portal?'+query,'GET',null,cookie,status,extra);
+await m('bootstrap');await m('configure',{username:'director',password:'Test-only-pass-2026'});platform=null;
+const login=async(username,password='Test-only-pass-2026')=>(await m('login',{username,password})).cookie;
+const owner=await login('director');
+async function register(username,role){await m('register',{username,password:'Test-only-pass-2026',name:'검증 '+username,phone:'01000000000',role},'',201);return sql.prepare('SELECT id FROM members WHERE username=?').get(username).id}
+const sid=await register('student1','student'),pid=await register('parent01','parent'),other=await register('parent02','parent'),tid=await register('teacher1','teacher');
+const pending=await login('student1');await get('kind=qa',pending);await p('save',{kind:'qa',title:'검증',content:'검증'},pending,403);await m('approve',{id:sid,role:'student',grade:'middle',enrollment:'2026-11-20'},owner);await m('approve',{id:pid,role:'parent',studentIds:[sid]},owner);await m('approve',{id:other,role:'parent'},owner);await m('approve',{id:tid,role:'teacher',studentIds:[sid]},owner);
+const student=await login('student1'),parent=await login('parent01'),outsider=await login('parent02'),teacher=await login('teacher1');
+// Dedicated family linking changes only links and requires the owner and active parents/students.
+await m('parent-links',{id:pid,studentIds:[]},parent,403);
+await m('parent-links',{id:sid,studentIds:[sid]},owner,400);
+await m('parent-links',{id:pid,studentIds:[other]},owner,400);
+await m('parent-links',{id:pid,studentIds:[]},owner);
+assert.deepEqual((await send(member,'/api/member?action=me','GET',null,parent)).j.students,[]);
+await m('parent-links',{id:pid,studentIds:[sid,sid]},owner);
+assert.deepEqual((await send(member,'/api/member?action=me','GET',null,parent)).j.students.map(s=>s.id),[sid]);
+assert.equal(sql.prepare('SELECT status FROM members WHERE id=?').get(pid).status,'active');
+assert.deepEqual(core.billingPeriod('2026-11-20'),{start:'2026-11-20',end:'2026-12-19'});assert.deepEqual(core.billingPeriod('2027-01-31'),{start:'2027-01-31',end:'2027-02-27'});assert.deepEqual(core.billingPeriod('2027-01-31',1),{start:'2027-02-28',end:'2027-03-30'});assert.throws(()=>core.billingPeriod('2026-02-30'));
+await p('bill',{studentId:sid,grade:'middle',enrollment:'2026-11-20',parentIds:[sid]},owner,400);
+const bill=(await p('bill',{studentId:sid,grade:'high',enrollment:'2026-11-20',parentIds:[pid],month:'11월'},owner)).j.id;
+assert.equal((await get('id='+bill,parent)).j.record.data.amount,400000);assert.equal((await get('kind=bill',student)).j.records.length,0);for(const cookie of ['',student,outsider,teacher])await get('id='+bill,cookie,403);await p('bill',{studentId:sid,grade:'middle',parentIds:[pid]},student,403);
+// New defaults, editable amounts/months and exact emoji template must agree with saved bills.
+const middleBill=(await p('bill',{studentId:sid,grade:'middle',enrollment:'2026-11-20',parentIds:[pid],month:'2026-09'},owner)).j.id;
+const middleData=(await get('id='+middleBill,parent)).j.record.data;
+assert.equal(middleData.amount,350000);assert.match(middleData.content,/📌 9월 교육비 안내 문자 보내드립니다\./);assert.match(middleData.content,/청재 원비는 350,000원 입니다\./);
+assert.ok(middleData.content.startsWith('" 합격하는 공부 자세 "\n\n와이즈뷰청재 영어전문학원입니다🌿'));
+for(const text of ['교육비는 최초 등록일을 기준으로 한 달 단위로 안내드립니다.','안내드린 기간 내에 납부해 주시면 감사하겠습니다🤗','💳카드 결제도 가능합니다.','🟢 이미 납부하신 학부모님께서는 양해 부탁드립니다.','소중한 자녀의 영어 공부를 청재에 믿고 맡겨주셔서 진심으로 감사드립니다😊'])assert.ok(middleData.content.includes(text),text);
+assert.ok(!middleData.content.includes('식비'));
+const changedBill=(await p('bill',{studentId:sid,grade:'middle',amount:375000,enrollment:'2026-11-20',parentIds:[pid],month:'12월'},owner)).j.id;
+const changedData=(await get('id='+changedBill,parent)).j.record.data;assert.equal(changedData.amount,375000);assert.match(changedData.content,/📌 12월/);assert.match(changedData.content,/375,000원/);
+for(const amount of ['',null,0,-1,1.5,10000001,'NaN'])await p('bill',{studentId:sid,grade:'middle',amount,enrollment:'2026-11-20',parentIds:[pid]},owner,400);
+const customContent='원장이 수정한 문자입니다🌿';const customBill=(await p('bill',{studentId:sid,grade:'high',amount:410000,enrollment:'2026-11-20',parentIds:[pid],month:'1월',content:customContent},owner)).j.id;assert.equal((await get('id='+customBill,parent)).j.record.data.content,customContent);
+await get('id='+middleBill,student,403);await get('id='+changedBill,teacher,403);
+await p('payment',{id:bill,version:1,paid:true,payer:'검증 입금자',amount:400000,confirm:true},owner);assert.equal((await get('id='+bill,parent)).j.record.data.paid,true);await p('payment',{id:bill,version:1,paid:false,confirm:true},owner,409);
+const notice=(await p('save',{kind:'announcement',title:'학부모만 검증',content:'검증',audience:'parent'},owner)).j.id;await get('id='+notice,student,403);await get('id='+notice,parent);await p('delete',{id:notice,confirm:true},teacher,403);
+const event=(await p('save',{kind:'event',title:'일정 검증',content:'검증',start:'2026-11-20',audience:'public'},owner)).j.id;await p('save',{id:event,version:1,kind:'event',title:'수정 일정',content:'검증',start:'2026-11-21',audience:'public'},owner);await p('delete',{id:event,confirm:true},teacher,403);await p('delete',{id:event,confirm:true},owner);await get('id='+event,'',404);await p('restore',{id:event,confirm:true},teacher,403);await p('restore',{id:event,confirm:true},owner);assert.equal((await get('id='+event)).j.record.data.title,'수정 일정');await p('delete',{id:event,confirm:true},owner);await p('purge',{id:event,confirm:true},owner);await get('id='+event,'',404);
+const inquiry=(await p('new-inquiry',{title:'비공개 검증',content:'외부에 보이면 안 되는 본문',name:'검증 문의자',phone:'01000000000',private:true,pin:'1234'},'',201)).j;assert.equal((await get('id='+inquiry.id)).j.locked,true);assert.ok(!(await get('id='+inquiry.id)).j.record);await p('unlock',{id:inquiry.id,pin:'0000'},'',401);const unlocked=(await p('unlock',{id:inquiry.id,pin:'1234'})).j.token;
+const privateView=await get('id='+inquiry.id,'',200,{'x-guest-token':unlocked});assert.equal(privateView.j.record.data.content,'외부에 보이면 안 되는 본문');assert.equal(privateView.j.record.data.guestPhone,undefined);assert.equal(privateView.j.record.data.pinHash,undefined);
+await p('reply',{id:inquiry.id,version:1,content:'비공개 원장 답변'},owner);assert.equal((await get('id='+inquiry.id,teacher)).j.locked,true);assert.equal((await get('id='+inquiry.id,'',200,{'x-guest-token':unlocked})).j.record.data.replies[0].content,'비공개 원장 답변');
+const guestCase=(await p('new-inquiry',{title:'작성자 검증',content:'기존 문의',name:'검증',phone:'01000000000',private:true,pin:'4831'},'',201)).j;
+const guestHeader={'X-Guest-Token':guestCase.editToken};
+await p('guest-edit',{id:guestCase.id,title:'수정 성공',content:'수정 본문'},'',200,guestHeader);
+await p('guest-edit',{id:guestCase.id,title:'침입',content:'금지'},'',403);
+await p('guest-delete',{id:guestCase.id,confirm:true},'',403,guestHeader);
+assert.equal((await get('id='+guestCase.id,'',200,guestHeader)).j.guestVerified,true);
+await p('delete',{id:guestCase.id,confirm:true},student,403);
+assert.equal((await get('id='+guestCase.id,'',200,guestHeader)).j.record.data.title,'수정 성공');
+await p('delete',{id:guestCase.id,confirm:true},owner);
+await p('guest-edit',{id:guestCase.id,title:'삭제 후 수정',content:'금지'},'',403,guestHeader);
+const publicInquiry=(await p('new-inquiry',{title:'공개 검증',content:'검토 후 공개',name:'검증',phone:'01000000000',private:false},'',201)).j.id;await get('id='+publicInquiry);await p('moderate',{id:publicInquiry,approve:true},owner);await get('id='+publicInquiry);
+const data={name:'검증 학생',start:'2026-11-02',end:'2026-11-08',goal:'어휘 복습',stage:'2',rating:'',good:'',reason:'',next:'',teacher:'',comment:'',days:['월','화','수','목','금','토','일'].map(day=>({day,plan:'',actual:'',done:false}))};
+const saved=(await send(weekly,'/api/weekly-plans','POST',{data},student,201)).j;await send(weekly,'/api/weekly-plans?id='+saved.id,'GET',null,parent);await send(weekly,'/api/weekly-plans?id='+saved.id,'GET',null,outsider,404);await send(weekly,'/api/weekly-plans','DELETE',{id:saved.id,confirm:true},student,403);
+await send(weekly,'/api/weekly-plans','POST',{id:saved.id,version:1,data:{...data,goal:'자동 저장 검증'}},student);sql.prepare('UPDATE weekly_plans SET created_at=? WHERE id=?').run('2026-01-01T00:00:00Z',saved.id);await send(weekly,'/api/weekly-plans','POST',{id:saved.id,version:2,data},student,403);await send(weekly,'/api/weekly-plans','POST',{id:saved.id,version:2,data},teacher,403);await send(weekly,'/api/weekly-plans','POST',{id:saved.id,version:2,data},owner);await send(weekly,'/api/weekly-plans','DELETE',{id:saved.id,confirm:true},owner);await p('restore',{id:saved.id,table:'weekly_plans',confirm:true},owner);
+// File ACL is inherited from the attached record; a guessed file ID gives no access.
+const fd=new FormData();fd.set('file',new File(['%PDF-1.7\nlocal test'],'test.pdf',{type:'application/pdf'}));const upload=await files.POST(new Request('https://academy.test/api/files',{method:'POST',headers:{origin:'https://academy.test',cookie:owner},body:fd}));assert.equal(upload.status,201);const file=(await upload.json()).id;const resource=(await p('save',{kind:'resource',title:'비공개 PDF 검증',content:'학부모 전용',audience:'parent',targets:[pid],attachments:[file]},owner)).j.id;
+for(const cookie of ['',student,outsider,teacher])assert.equal((await files.GET(request('/api/files?id='+file,'GET',null,cookie))).status,403);assert.equal((await files.GET(request('/api/files?id='+file,'GET',null,parent))).status,200);await p('delete',{id:resource,confirm:true},owner);assert.equal((await files.GET(request('/api/files?id='+file,'GET',null,parent))).status,403);await p('restore',{id:resource,confirm:true},owner);
+const reset=(await m('reset',{id:sid,confirm:true},owner)).j;assert.match(reset.temporary,/^\d{6}$/);assert.equal(reset.username,'student1');const temporary=(await m('login',{username:'student1',password:reset.temporary})).cookie;await send(weekly,'/api/weekly-plans','GET',null,temporary,403);await m('password',{password:'Changed-test-only-pass'},temporary);await m('login',{username:'student1',password:reset.temporary},'',401);
+const newer=await register('student2','student');await m('approve',{id:newer,role:'student'},owner);await m('transfer',{id:sid,to:newer,confirm:true},owner);assert.equal(sql.prepare('SELECT subject_id FROM weekly_plans WHERE id=?').get(saved.id).subject_id,newer);assert.ok(JSON.parse(sql.prepare('SELECT student_ids FROM members WHERE id=?').get(pid).student_ids).includes(newer));await m('login',{username:'student1',password:'Changed-test-only-pass'},'',403);
+await m('suspend',{id:other,confirm:true},owner);await get('action=notifications',outsider,401);await m('reactivate',{id:other,confirm:true},owner);const newOther=await login('parent02');await m('withdraw',{confirm:false},newOther,400);await m('withdraw',{confirm:true},newOther);await m('login',{username:'parent02',password:'Test-only-pass-2026'},'',403);
+assert.equal((await get('action=contacts',owner)).j.members.some(m=>m.role==='teacher'),false);await get('action=contacts',parent,403);await p('sms',{purpose:'tuition',recipientIds:[pid],text:'검증 전송 금지',jobKey:'test',confirm:true},owner,503);assert.equal(sql.prepare("SELECT count(*) n FROM ops_records WHERE kind='sms'").get().n,0);assert.ok((await get('action=notifications',owner)).j.items.length>0);
+console.log('PASS: role approval and cookie login; parent-only bills/files; anniversary periods; payment conflicts; private guest PIN/replies; moderation; event trash/restore/purge; student record history lock; reset/forced password change; suspension/withdrawal; account transfer; notification and unconnected-SMS safeguards. No external SMS sent.');
