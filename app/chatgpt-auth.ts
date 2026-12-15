@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -19,6 +20,9 @@ const SIGN_OUT_PATH = "/signout-with-chatgpt";
 const CALLBACK_PATH = "/callback";
 
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
+  // ChatGPT Sites sets the oai-authenticated-* headers itself. On any other host a visitor can
+  // send them, so they are trusted only when the deployment sets TRUST_PLATFORM_HEADERS=1.
+  if ((env as { TRUST_PLATFORM_HEADERS?: string }).TRUST_PLATFORM_HEADERS !== "1") return null;
   const requestHeaders = await headers();
   const userId = requestHeaders.get(USER_ID_HEADER);
   const email = requestHeaders.get(USER_EMAIL_HEADER);
