@@ -13,3 +13,11 @@
 4. 기존 Sites 로그인·연결 앱은 Sites 환경 구성이 필요합니다. 문자 발송을 쓸 때만 `SMS_ENABLED`, `SOLAPI_API_KEY`, `SOLAPI_API_SECRET`을 새 환경에 별도로 설정합니다. 값은 저장소에 넣지 않습니다.
 
 기존 환경의 자세한 기능 및 검증 안내는 `README.md`를 참고하세요.
+
+## 2026-12-15 Cloudflare 이전 준비 (Claude)
+
+- 메뉴 정리(원장 지시): '나의 MBTI 학습법'(이청 Edu로 이관)과 '청재의 서재'(이청 Radio '이청의 서재'로 이관 예정)를 메뉴와 첫 화면 카드에서 뺌. 화면 코드(mbti-library, thoughts 등)는 남겨 두어 되돌릴 수 있음.
+- 보안: `oai-authenticated-*` 헤더는 ChatGPT Sites 밖에서는 누구나 보낼 수 있으므로 `TRUST_PLATFORM_HEADERS=1`일 때만 믿는다.
+- 원장 로그인: ChatGPT 확인 대신 '원장 계정 설정(처음 한 번)' — Worker 비밀값 `OWNER_SETUP_CODE`로 원장 아이디·비밀번호를 한 번 정한다. 기존 원장 행이 있으면 그 행(id 유지)에 비밀번호를 넣고, 없으면 새 원장 행을 만든다.
+- `.openai/hosting.json`은 바인딩 이름만 담은 빌드용 파일(`{"d1":"DB","r2":"BUCKET"}`). 배포: `npm run build` → `CHEONGJAE_D1_ID=… node scripts/cloudflare-deploy.mjs`.
+- 운영 D1 자료(회원·기록)와 R2 파일은 ChatGPT Sites에 남아 있음. 자료를 옮기기 전까지 운영 주소는 ChatGPT Sites 그대로.
