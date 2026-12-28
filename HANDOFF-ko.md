@@ -21,3 +21,10 @@
 - 원장 로그인: ChatGPT 확인 대신 '원장 계정 설정(처음 한 번)' — Worker 비밀값 `OWNER_SETUP_CODE`로 원장 아이디·비밀번호를 한 번 정한다. 기존 원장 행이 있으면 그 행(id 유지)에 비밀번호를 넣고, 없으면 새 원장 행을 만든다.
 - `.openai/hosting.json`은 바인딩 이름만 담은 빌드용 파일(`{"d1":"DB","r2":"BUCKET"}`). 배포: `npm run build` → `CHEONGJAE_D1_ID=… node scripts/cloudflare-deploy.mjs`.
 - 운영 D1 자료(회원·기록)와 R2 파일은 ChatGPT Sites에 남아 있음. 자료를 옮기기 전까지 운영 주소는 ChatGPT Sites 그대로.
+
+## 2026-12-28 영단어 메뉴를 이청 Vocab으로 연결 (Claude)
+
+- '플래시카드 암기' 메뉴 이름을 '이청 Vocab · 영단어 학습'으로 바꾸고, 열면 https://icheong-vocab.icheong.workers.dev/ 로 가는 버튼과 가입 안내를 보여 줌. 승인 회원에게만 보임. 주소(`#english-flashcards`)는 그대로.
+- 기존 단어장 자료·학습 기록·API는 지우지 않음. 예전 화면은 `#english-wordbook`으로 열림.
+- 바뀐 파일: `public/portal.js`(메뉴 이름, `vocabPage`), `app/home.html`(portal.js 버전). DB 변경 없음.
+- 운영 주소(ChatGPT Sites)에는 그쪽에서 반영해야 함.
