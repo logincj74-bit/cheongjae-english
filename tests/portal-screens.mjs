@@ -70,3 +70,9 @@ c.me={id:'owner',role:'owner',status:'active'};c.location.hash='#trash?kind=dail
 c.api=async url=>{trashURL=url;return {records:[{id:'study-1',kind:'daily-study',data:{title:'학생 영어기록'},deleted_at:'2026-11-27T01:00:00Z'}],forms:[]};};
 const scopedTrash=await vm.runInContext('trashPage()',c);assert.ok(trashURL.endsWith('&kind=daily-study'));assert.ok(scopedTrash.includes('영어기록·코멘트 휴지통'));assert.ok(scopedTrash.includes('trash-select-all'));assert.ok(scopedTrash.includes('선택 영구삭제'));assert.ok(scopedTrash.includes('영어기록 전체 영구삭제'));assert.ok(scopedTrash.includes('복원'));assert.equal(c.window.CJTrash.length,1);
 console.log('PASS English-record trash controls: scoped list, select all, selected/all permanent deletion and restore.');
+
+// 영단어 메뉴는 이청 Vocab으로 안내한다. 회원만 보이고, 주소에 개인정보를 붙이지 않는다.
+c.me=null;assert.ok(!vm.runInContext('englishLearningPage("english-flashcards")',c).includes('icheong-vocab'));
+for(const role of ['student','parent','owner']){c.me={role,status:'active',id:'x',name:'검증',username:'test',info:{},studentIds:[]};const html=vm.runInContext('englishLearningPage("english-flashcards")',c);assert.ok(html.includes('href="https://icheong-vocab.icheong.workers.dev/"'));assert.ok(!html.includes('cj-vocabulary')&&!html.includes('검증'));assert.ok(vm.runInContext('englishLearningPage("english-wordbook")',c).includes('cj-vocabulary'))}
+assert.ok(source.includes("['이청 Vocab · 영단어 학습','english-flashcards']"));
+console.log('PASS vocab entry: members only, no personal data in link, old wordbook screen kept.');
