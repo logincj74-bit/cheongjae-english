@@ -28,3 +28,9 @@
 - 기존 단어장 자료·학습 기록·API는 지우지 않음. 예전 화면은 `#english-wordbook`으로 열림.
 - 바뀐 파일: `public/portal.js`(메뉴 이름, `vocabPage`), `app/home.html`(portal.js 버전). DB 변경 없음.
 - 운영 주소(ChatGPT Sites)에는 그쪽에서 반영해야 함.
+
+## 2026-12-28 운영을 Cloudflare로 이전 시작 (Claude)
+
+- 원장 지시로 관리 주체를 Claude로 옮김. 새 주소: https://cheongjae-english.icheong.workers.dev (D1·R2 이름 `cheongjae-english`).
+- 순서: 새 버전 배포 → 원장이 옛 사이트에서 이전 토큰 발급 → 새 사이트 `/api/migrate`에서 DB 백업·파일 복사 → Claude가 D1에 반영하고 행 수·파일 크기 대조 → 새 주소 안내. 옛 사이트 자료는 지우지 않음.
+- 문자·안내문에 붙는 앱 주소는 접속한 주소(`location.origin`)를 따름.
