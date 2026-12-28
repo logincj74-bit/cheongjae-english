@@ -11,11 +11,11 @@ const MAX_FILES=8,MAX_BYTES=60*1024*1024;
 const page=`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>청재영어 자료 옮기기</title>
 <style>body{font-family:system-ui,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;line-height:1.6}input,button{font-size:16px;padding:10px;width:100%;box-sizing:border-box;margin:6px 0}button{background:#1f4f8f;color:#fff;border:0;border-radius:8px}pre{background:#f4f4f4;padding:10px;white-space:pre-wrap;font-size:14px}</style>
 <h1>청재영어 자료 옮기기</h1><p>옛 사이트의 DB와 사진·영상을 이 사이트로 복사합니다. 옛 사이트 자료는 지우지 않습니다.</p>
-<label>옛 사이트 이전 토큰<input id="t" autocomplete="off" placeholder="옛 사이트에서 받은 토큰 전체"></label><button id="go">옮기기 시작</button><pre id="log">대기 중</pre>
+<label>옛 사이트 이전 토큰<input id="t" autocomplete="off" placeholder="옛 사이트 화면의 글을 모두 붙여 넣기"></label><button id="go">옮기기 시작</button><pre id="log">대기 중</pre>
 <script>
 const log=m=>{document.getElementById('log').textContent+='\\n'+m};
 async function step(token,name){const r=await fetch('/api/migrate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,step:name})});const j=await r.json().catch(()=>({error:'응답을 읽지 못했습니다.'}));if(!r.ok)throw new Error(j.error||j.message||('오류 '+r.status));return j}
-document.getElementById('go').onclick=async e=>{const token=document.getElementById('t').value.trim();if(!token)return alert('토큰을 넣어 주세요.');e.target.disabled=true;document.getElementById('log').textContent='시작';
+document.getElementById('go').onclick=async e=>{const m=document.getElementById('t').value.match(/[0-9]{13}[.][0-9a-f]{64}/);if(!m)return alert('토큰을 찾지 못했습니다. 옛 사이트 화면의 글을 모두 복사해 붙여 주세요.');const token=m[0];e.target.disabled=true;document.getElementById('log').textContent='시작';
 try{const d=await step(token,'db');log('DB 백업 저장: '+d.key+' (표 '+d.tables+'개, '+d.rows+'행)');
 for(;;){const f=await step(token,'files');log('파일 '+f.done+' / '+f.total+' (이번에 '+f.copied+'개)');if(f.remaining===0)break}
 log('\\n끝났습니다. Claude에게 "옮기기 끝났어"라고 알려 주세요.')}catch(err){log('멈춤: '+err.message+'\\n다시 누르면 이어서 진행합니다.')}e.target.disabled=false};
