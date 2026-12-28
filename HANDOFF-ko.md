@@ -34,3 +34,5 @@
 - 원장 지시로 관리 주체를 Claude로 옮김. 새 주소: https://cheongjae-english.icheong.workers.dev (D1·R2 이름 `cheongjae-english`).
 - 순서: 새 버전 배포 → 원장이 옛 사이트에서 이전 토큰 발급 → 새 사이트 `/api/migrate`에서 DB 백업·파일 복사 → Claude가 D1에 반영하고 행 수·파일 크기 대조 → 새 주소 안내. 옛 사이트 자료는 지우지 않음.
 - 문자·안내문에 붙는 앱 주소는 접속한 주소(`location.origin`)를 따름.
+- 2026-12-28 자료 이전 완료: 옛 DB 백업(2026-12-28T10:19Z)을 새 D1에 추가·갱신(221건, 삭제 없음)하고 전체 행을 비교해 일치 확인. 파일 155개는 개수·크기·공개 여부가 옛 앱과 같음. 백업 원본은 R2 `migration/`에 보관(외부에서 열리지 않음).
+- 이후 수정·배포는 이 저장소에서 `scripts/cloudflare-deploy.mjs`로 한다. 옛 주소(ChatGPT Sites)는 학생 안내가 끝날 때까지 그대로 두되 새 자료를 넣지 않는다.
